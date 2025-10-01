@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cybersecurity Flash Cards - One Per Page</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 30px;
+    }
+
+    .flashcard {
+      width: 320px;
+      height: 200px;
+      perspective: 1000px;
+      margin-bottom: 30px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.8s;
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      padding: 20px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .card-front {
+      background-color: #e74c3c;
+      color: white;
+      font-weight: bold;
+    }
+
+    .card-back {
+      background-color: #ecf0f1;
+      color: #2c3e50;
+      transform: rotateY(180deg);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #2c3e50;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    button:disabled {
+      background-color: #7f8c8d;
+      cursor: not-allowed;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #1a242f;
+    }
+
+    .counter {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cybersecurity Flash Cards</h1>
+
+  <div class="flashcard" id="flashcard">
+    <div class="card-inner" id="cardInner">
+      <div class="card-front" id="cardFront">Question</div>
+      <div class="card-back" id="cardBack">Answer</div>
+    </div>
+  </div>
+
+  <div class="navigation">
+    <button id="prevBtn">Previous</button>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <div class="counter" id="cardCounter"></div>
+
+  <script>
+    const flashcards = [
+      { q: "What is Cybersecurity?", a: "Cybersecurity is the practice of protecting systems, networks, and programs from digital attacks." },
+      { q: "What is a Firewall?", a: "A firewall is a security system that monitors and controls incoming and outgoing network traffic." },
+      { q: "What is Phishing?", a: "Phishing is a type of cyberattack where attackers trick users into revealing personal information." },
+      { q: "What is Malware?", a: "Malware is software intentionally designed to cause damage to a computer, server, or network." },
+      { q: "What is Ransomware?", a: "Ransomware encrypts a victim’s data and demands payment for the decryption key." },
+      { q: "What is Social Engineering?", a: "Manipulating people into giving up confidential information." },
+      { q: "What is Two-Factor Authentication?", a: "An additional layer of security requiring not just a password but also something else the user has." },
+      { q: "What is Encryption?", a: "Encryption converts data into a secure format that can only be read with a key." },
+      { q: "What is a VPN?", a: "A Virtual Private Network encrypts your internet connection for more secure browsing." },
+      { q: "What is a Zero-Day Vulnerability?", a: "A security flaw unknown to the vendor that hackers can exploit before it's patched." },
+      { q: "What is a DDoS attack?", a: "A Distributed Denial-of-Service attack floods a server with traffic to crash it." },
+      { q: "What is a Botnet?", a: "A network of infected devices controlled by a hacker." },
+      { q: "What is Identity Theft?", a: "A crime where someone uses your personal data to impersonate you." },
+      { q: "What is Penetration Testing?", a: "An authorized simulated attack to find vulnerabilities." },
+      { q: "What is a Security Patch?", a: "A software update designed to fix vulnerabilities." },
+      { q: "What is a Vulnerability?", a: "A weakness that can be exploited to compromise a system." },
+      { q: "What is an Exploit?", a: "A piece of code or technique that takes advantage of a vulnerability." },
+      { q: "What is Antivirus Software?", a: "A program that detects and removes malware." },
+      { q: "What is a Rootkit?", a: "A collection of tools that enables unauthorized access to a system." },
+      { q: "What is a Keylogger?", a: "Software or hardware that records keystrokes to capture passwords or data." },
+      { q: "What is SQL Injection?", a: "An attack that inserts malicious SQL into a query to manipulate a database." },
+      { q: "What is XSS?", a: "Cross-Site Scripting – injecting malicious scripts into trusted websites." },
+      { q: "What is a Brute Force Attack?", a: "Trying all possible combinations to crack a password." },
+      { q: "What is Spear Phishing?", a: "A targeted phishing attack aimed at a specific individual or organization." },
+      { q: "What is a Honeypot?", a: "A decoy system used to lure and analyze attackers." },
+      { q: "What is Cyber Hygiene?", a: "Basic best practices to ensure system and data security." },
+      { q: "What is an Insider Threat?", a: "A threat from someone within the organization." },
+      { q: "What is a Digital Certificate?", a: "Used to verify the ownership of a public key." },
+      { q: "What is TLS/SSL?", a: "Protocols for encrypting information over the internet." },
+      { q: "What is Network Segmentation?", a: "Dividing a network into sections to reduce risk." },
+      { q: "What is Endpoint Security?", a: "Securing individual devices like laptops and phones." },
+      { q: "What is Multi-Factor Authentication (MFA)?", a: "A method that requires two or more verification methods." },
+      { q: "What is a Man-in-the-Middle Attack?", a: "An attacker secretly intercepts and relays messages between two parties." },
+      { q: "What is a Security Audit?", a: "An evaluation of an organization's security policies and practices." },
+      { q: "What is a Threat Actor?", a: "An individual or group that poses a threat to digital systems." },
+      { q: "What is Cyber Espionage?", a: "Using cyber tools to gain secret information from others." },
+      { q: "What is Data Breach?", a: "Unauthorized access and retrieval of sensitive information." },
+      { q: "What is Patch Management?", a: "The process of updating software to fix vulnerabilities." },
+      { q: "What is Social Media Engineering?", a: "Using social platforms to gather info for attacks." },
+      { q: "What is DNS Spoofing?", a: "Corrupting DNS data to redirect users to fake websites." },
+      { q: "What is Whaling?", a: "A phishing attack targeting high-profile individuals." },
+      { q: "What is Security Awareness Training?", a: "Training users to recognize and avoid security threats." },
+      { q: "What is Incident Response?", a: "A plan to manage and recover from a cyberattack." },
+      { q: "What is Cyber Risk?", a: "The potential of losing data or operations due to cyber threats." },
+      { q: "What is an Attack Surface?", a: "All points where an attacker can try to enter or extract data." },
+      { q: "What is Privilege Escalation?", a: "Gaining higher access rights than authorized." },
+      { q: "What is SIEM?", a: "Security Information and Event Management – for real-time analysis of security alerts." },
+      { q: "What is a Security Token?", a: "A device or software used for authentication." },
+      { q: "What is Shadow IT?", a: "IT systems used without organizational approval." },
+      { q: "What is Cyber Forensics?", a: "The investigation of digital crimes and evidence." }
+    ];
+
+    let currentIndex = 0;
+    const card = document.getElementById('flashcard');
+    const cardInner = document.getElementById('cardInner');
+    const front = document.getElementById('cardFront');
+    const back = document.getElementById('cardBack');
+    const counter = document.getElementById('cardCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function updateCard() {
+      const current = flashcards[currentIndex];
+      front.textContent = current.q;
+      back.textContent = current.a;
+      counter.textContent = `Card ${currentIndex + 1} of ${flashcards.length}`;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === flashcards.length - 1;
+      card.classList.remove('flipped');
+    }
+
+    card.addEventListener('click', () => {
+      card.classList.toggle('flipped');
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateCard();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < flashcards.length - 1) {
+        currentIndex++;
+        updateCard();
+      }
+    });
+
+    updateCard(); // Initialize
+  </script>
+</body>
+</html>
